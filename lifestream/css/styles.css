@@ -2969,3 +2969,760 @@ button, input, textarea {
   }
 }
 
+
+/* ==========================================================================
+   Two-Column Workspace (Desktop Stream + Right Aspirational Panel)
+   & Swipeable Mobile / Android Panes
+   ========================================================================== */
+
+.workspace-viewport {
+  width: 100%;
+  flex: 1;
+}
+
+.workspace-track {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.workspace-track .feed-container {
+  flex: 1 1 680px;
+  min-width: 0;
+  max-width: 780px;
+  margin: 0;
+  padding: 12px 0 120px;
+  position: relative;
+  z-index: 2;
+}
+
+.ideas-panel {
+  flex: 0 0 380px;
+  width: 380px;
+  position: sticky;
+  top: 66px;
+  max-height: calc(100vh - 82px);
+  overflow-y: auto;
+  margin-top: 16px;
+  margin-bottom: 32px;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.ideas-panel.is-receiving-stream-drag {
+  border-style: dashed;
+  border-color: #a78bfa;
+}
+
+.ideas-panel.is-drop-target {
+  border-color: #7c3aed;
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14), var(--shadow-md);
+}
+
+.ideas-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ideas-panel-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #6d28d9;
+}
+
+.ideas-panel-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.ideas-count-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+  font-variant-numeric: tabular-nums;
+}
+
+.ideas-add-btn {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.ideas-drop-banner {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed #a78bfa;
+  background: rgba(124, 58, 237, 0.05);
+  color: #6d28d9;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ideas-drop-banner.is-active {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: #7c3aed;
+}
+
+.ideas-empty {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.ideas-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Size Selector Pills (S / M / L / XL) */
+.size-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-subtle);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+}
+
+.size-pill {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.size-pill:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.size-pill.is-selected.size-small {
+  background: #e7e5e4;
+  color: #44403c;
+  border-color: #d6d3d1;
+}
+
+.size-pill.is-selected.size-medium {
+  background: #e0e7ff;
+  color: #3730a3;
+  border-color: #c7d2fe;
+}
+
+.size-pill.is-selected.size-large {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.size-pill.is-selected.size-xl {
+  background: #7c3aed;
+  color: #ffffff;
+  border-color: #6d28d9;
+}
+
+.idea-size-field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Aspirational Idea Composer */
+.idea-composer-card {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-med);
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.idea-composer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Aspirational Idea Cards — Distinctly Styled by Size */
+.idea-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  cursor: grab;
+}
+
+.idea-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.idea-card.is-editing {
+  box-shadow: var(--shadow-md);
+  cursor: default;
+}
+
+.idea-card.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.idea-card.is-drag-over {
+  border-color: #7c3aed !important;
+  box-shadow: 0 -2px 0 0 #7c3aed, var(--shadow-sm);
+}
+
+.idea-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.idea-card-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.idea-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-primary);
+}
+
+.idea-inline-textarea {
+  width: 100%;
+  resize: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  color: var(--text-primary);
+}
+
+/* Size Badge Pill */
+.idea-size-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+/* SMALL — Compact, quiet, lightweight */
+.idea-card.size-small {
+  padding: 7px 10px;
+  border-left: 3px solid #d6d3d1;
+  background: var(--bg-page);
+}
+.idea-text.size-small,
+.idea-inline-textarea.size-small {
+  font-size: 0.83rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.idea-size-badge.size-small {
+  background: #f5f5f4;
+  color: #78716c;
+  border: 1px solid #e7e5e4;
+}
+
+/* MEDIUM — Balanced standard card */
+.idea-card.size-medium {
+  padding: 10px 12px;
+  border-left: 3px solid #6366f1;
+  background: var(--bg-surface);
+}
+.idea-text.size-medium,
+.idea-inline-textarea.size-medium {
+  font-size: 0.93rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.idea-size-badge.size-medium {
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
+/* LARGE — Elevated, warm accent, bolder typography */
+.idea-card.size-large {
+  padding: 13px 14px;
+  border-color: #fde68a;
+  border-left: 4px solid #d97706;
+  background: #fffdf5;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.07);
+}
+.idea-text.size-large,
+.idea-inline-textarea.size-large {
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.idea-size-badge.size-large {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+  font-size: 0.72rem;
+}
+
+/* XL — Standout flagship project hero card */
+.idea-card.size-xl {
+  padding: 16px 16px;
+  border-color: #c4b5fd;
+  border-left: 5px solid #7c3aed;
+  background: linear-gradient(135deg, #f5f3ff 0%, #fdf4ff 100%);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.12);
+}
+.idea-text.size-xl,
+.idea-inline-textarea.size-xl {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+.idea-size-badge.size-xl {
+  background: #7c3aed;
+  color: #ffffff;
+  border: 1px solid #6d28d9;
+  font-size: 0.74rem;
+  padding: 2px 7px;
+  box-shadow: 0 1px 4px rgba(124, 58, 237, 0.35);
+}
+
+.idea-reorder-quick {
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+.idea-card:hover .idea-reorder-quick,
+.is-android-app .idea-reorder-quick {
+  opacity: 1;
+}
+
+.idea-editor-drawer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.idea-editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.idea-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-move-to-ideas,
+.btn-move-to-stream {
+  color: #6d28d9;
+  gap: 4px;
+}
+
+.btn-move-to-ideas:hover,
+.btn-move-to-stream:hover {
+  background: rgba(124, 58, 237, 0.08);
+  color: #5b21b6;
+}
+
+/* Mobile / Android Pane Switcher (hidden on desktop) */
+.mobile-pane-switcher {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .mobile-pane-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-light);
+    position: sticky;
+    top: 52px;
+    z-index: 25;
+  }
+
+  .mobile-pane-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .mobile-pane-tab.is-active {
+    background: var(--text-primary);
+    color: var(--bg-surface);
+  }
+
+  .mobile-pane-count {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: rgba(124, 58, 237, 0.15);
+    color: #6d28d9;
+  }
+
+  .mobile-pane-tab.is-active .mobile-pane-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: inherit;
+  }
+
+  .workspace-viewport {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  .workspace-track {
+    width: 200%;
+    max-width: none;
+    padding: 0;
+    gap: 0;
+    display: flex;
+    align-items: flex-start;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .workspace-viewport.is-pane-stream .workspace-track {
+    transform: translateX(0%);
+  }
+
+  .workspace-viewport.is-pane-ideas .workspace-track {
+    transform: translateX(-50%);
+  }
+
+  .workspace-track .feed-container,
+  .workspace-track .ideas-panel {
+    flex: 0 0 50%;
+    width: 50%;
+    max-width: 50%;
+    box-sizing: border-box;
+  }
+
+  .workspace-track .feed-container {
+    padding: 10px 14px 100px;
+  }
+
+  .workspace-track .ideas-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin: 12px 14px 100px;
+    flex: 0 0 calc(50% - 28px);
+    width: calc(50% - 28px);
+    max-width: calc(50% - 28px);
+  }
+}
+
+/* Always use swipeable panes in Android WebView regardless of width */
+.is-android-app .mobile-pane-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.is-android-app .mobile-pane-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.is-android-app .mobile-pane-tab.is-active {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+}
+
+.is-android-app .workspace-viewport {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+.is-android-app .workspace-track {
+  width: 200%;
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  display: flex;
+  align-items: flex-start;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-android-app .workspace-viewport.is-pane-stream .workspace-track {
+  transform: translateX(0%);
+}
+
+.is-android-app .workspace-viewport.is-pane-ideas .workspace-track {
+  transform: translateX(-50%);
+}
+
+.is-android-app .workspace-track .feed-container {
+  flex: 0 0 50%;
+  width: 50%;
+  max-width: 50%;
+  padding: 8px 12px 100px;
+}
+
+.is-android-app .workspace-track .ideas-panel {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  margin: 10px 12px 100px;
+  flex: 0 0 calc(50% - 24px);
+  width: calc(50% - 24px);
+  max-width: calc(50% - 24px);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ideas-panel-title-group {
+    color: #c4b5fd;
+  }
+
+  .ideas-count-pill {
+    background: rgba(167, 139, 250, 0.16);
+    color: #c4b5fd;
+  }
+
+  .ideas-drop-banner {
+    background: rgba(167, 139, 250, 0.1);
+    color: #ddd6fe;
+  }
+
+  .idea-card.size-small {
+    border-left-color: #57534e;
+    background: #1a1918;
+  }
+  .idea-size-badge.size-small {
+    background: #292524;
+    color: #a8a29e;
+    border-color: #44403c;
+  }
+
+  .idea-card.size-medium {
+    border-left-color: #818cf8;
+    background: var(--bg-surface);
+  }
+  .idea-size-badge.size-medium {
+    background: #1e1b4b;
+    color: #a5b4fc;
+    border-color: #3730a3;
+  }
+
+  .idea-card.size-large {
+    border-color: #78350f;
+    border-left-color: #f59e0b;
+    background: #241d12;
+  }
+  .idea-size-badge.size-large {
+    background: #451a03;
+    color: #fcd34d;
+    border-color: #92400e;
+  }
+
+  .idea-card.size-xl {
+    border-color: #6d28d9;
+    border-left-color: #a78bfa;
+    background: linear-gradient(135deg, #241a35 0%, #2d1831 100%);
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.22);
+  }
+  .idea-size-badge.size-xl {
+    background: #7c3aed;
+    color: #ffffff;
+    border-color: #a78bfa;
+  }
+
+  .size-pill.is-selected.size-small {
+    background: #44403c;
+    color: #e7e5e4;
+    border-color: #57534e;
+  }
+  .size-pill.is-selected.size-medium {
+    background: #312e81;
+    color: #c7d2fe;
+    border-color: #4338ca;
+  }
+  .size-pill.is-selected.size-large {
+    background: #78350f;
+    color: #fde68a;
+    border-color: #b45309;
+  }
+
+  .btn-move-to-ideas,
+  .btn-move-to-stream {
+    color: #c4b5fd;
+  }
+  .btn-move-to-ideas:hover,
+  .btn-move-to-stream:hover {
+    background: rgba(167, 139, 250, 0.14);
+    color: #ddd6fe;
+  }
+}
+
+/* ==========================================================================
+   Read-Only Disconnected Banner & Complete-and-Stop-Future Button
+   ========================================================================== */
+
+.read-only-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 20px;
+  background: #fef3c7;
+  border-bottom: 1px solid #fcd34d;
+  color: #78350f;
+  font-size: 0.84rem;
+}
+
+.read-only-banner-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.read-only-action-btn {
+  flex-shrink: 0;
+  background: #78350f;
+  color: #ffffff;
+  border-color: #78350f;
+}
+
+.read-only-action-btn:hover {
+  background: #92400e;
+}
+
+.entry-card.is-read-only,
+.idea-card.is-read-only {
+  cursor: default;
+}
+
+.app-shell.is-read-only .task-checkbox-wrap {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.btn-end-series {
+  margin-top: 6px;
+  width: 100%;
+  justify-content: center;
+  gap: 6px;
+  color: #047857;
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
+
+.btn-end-series:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .read-only-banner {
+    background: #2b2111;
+    border-bottom-color: #78350f;
+    color: #fde68a;
+  }
+
+  .read-only-action-btn {
+    background: #d97706;
+    color: #1c1917;
+    border-color: #d97706;
+  }
+
+  .read-only-action-btn:hover {
+    background: #f59e0b;
+  }
+
+  .btn-end-series {
+    color: #6ee7b7;
+    border-color: #065f46;
+    background: #0d261f;
+  }
+
+  .btn-end-series:hover {
+    background: #13382e;
+    border-color: #059669;
+  }
+}
