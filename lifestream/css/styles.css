@@ -51,6 +51,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -435,6 +439,7 @@ button, input, textarea {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .app-header {
@@ -1003,6 +1008,11 @@ button, input, textarea {
 .entry-card.is-compact:hover .entry-actions,
 .entry-card.is-compact:focus-within .entry-actions {
   opacity: 1;
+}
+.entry-actions.is-hidden-while-editing {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0 !important;
 }
 
 /* ==========================================================================
@@ -2198,11 +2208,42 @@ button, input, textarea {
   box-shadow: var(--shadow-sm), 0 0 0 2px rgba(180, 83, 9, 0.14);
 }
 
-/* Exact typography match to .entry-text so mounting causes 0px shift and grows smoothly while typing */
+/* Zero-shift CSS Grid sizer: .entry-text.is-sizer and .inline-entry-textarea occupy the
+   exact same grid cell so hovering never alters entry height by even 1px */
+.entry-text-stack {
+  display: grid;
+  width: 100%;
+}
+
+.entry-text-stack > .entry-text.is-sizer,
+.entry-text-stack > .inline-entry-textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: inherit;
+  line-height: 1.45;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.entry-text-stack > .entry-text.is-sizer {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
 .inline-entry-textarea {
   display: block;
   width: 100%;
-  min-height: 21px;
+  height: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: none;
@@ -2238,13 +2279,14 @@ button, input, textarea {
   color: var(--text-muted);
 }
 
+.is-android-app .entry-text-stack > .entry-text.is-sizer,
 .is-android-app .inline-entry-textarea {
   font-size: 1rem;
   line-height: 1.5;
 }
 
-/* Floating inspector panel positioned cleanly to the right of the hovered entry */
-@keyframes sidePanelIn {
+/* Floating inspector panel positioned on the opposite side of the Aspirational list */
+@keyframes sidePanelInRight {
   from {
     opacity: 0;
     transform: translateX(-4px);
@@ -2255,16 +2297,41 @@ button, input, textarea {
   }
 }
 
+@keyframes sidePanelInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .entry-side-panel-bridge {
   position: absolute;
-  left: 100%;
   top: -6px;
-  padding-left: 8px;
   z-index: 40;
 }
 
+/* Aspirational on right -> entry side panel opens to the LEFT of the main entry stream */
+.entry-side-panel-bridge.is-side-left {
+  right: 100%;
+  left: auto;
+  padding-right: 8px;
+  padding-left: 0;
+}
+
+/* Aspirational on left -> entry side panel opens to the RIGHT of the main entry stream */
+.entry-side-panel-bridge.is-side-right {
+  left: 100%;
+  right: auto;
+  padding-left: 8px;
+  padding-right: 0;
+}
+
 .entry-side-panel {
-  width: 268px;
+  width: 264px;
   max-width: calc(100vw - 28px);
   background: var(--bg-surface);
   border: 1.5px solid var(--border-med);
@@ -2274,8 +2341,12 @@ button, input, textarea {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  animation: sidePanelIn 0.12s cubic-bezier(0.2, 0, 0, 1);
+  animation: sidePanelInRight 0.12s cubic-bezier(0.2, 0, 0, 1);
   cursor: default;
+}
+
+.entry-side-panel-bridge.is-side-left .entry-side-panel {
+  animation-name: sidePanelInLeft;
 }
 
 .entry-side-panel.entry-event {
@@ -2349,13 +2420,17 @@ button, input, textarea {
   border-top: 1px solid var(--border-light);
 }
 
-/* Narrow viewports & Android touch mode: dock panel below-right so it never clips off-screen */
-@media (max-width: 1240px) {
-  .entry-side-panel-bridge {
+/* Narrow viewports & Android touch mode: dock panel directly below the hovered entry
+   inside .day-body (strictly position: absolute overlay — zero layout shift, never occludes Aspirational) */
+@media (max-width: 1179px) {
+  .entry-side-panel-bridge,
+  .entry-side-panel-bridge.is-side-left,
+  .entry-side-panel-bridge.is-side-right {
     left: auto;
     right: 0;
     top: 100%;
     padding-left: 0;
+    padding-right: 0;
     padding-top: 6px;
   }
 
@@ -2364,11 +2439,14 @@ button, input, textarea {
   }
 }
 
-.is-android-app .entry-side-panel-bridge {
+.is-android-app .entry-side-panel-bridge,
+.is-android-app .entry-side-panel-bridge.is-side-left,
+.is-android-app .entry-side-panel-bridge.is-side-right {
   left: 0;
   right: 0;
   top: 100%;
   padding-left: 0;
+  padding-right: 0;
   padding-top: 8px;
 }
 
@@ -2982,20 +3060,44 @@ button, input, textarea {
 
 .workspace-track {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1480px;
   margin: 0 auto;
   padding: 0 20px;
   display: flex;
   align-items: flex-start;
-  gap: 28px;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* Reserve opposite-side breathing room on wide desktop so the floating entry side panel
+   always fits inside the viewport without horizontal overflow or occluding Aspirational */
+@media (min-width: 1180px) {
+  .app-shell:not(.is-android-app) .workspace-track:not(.is-ideas-left) {
+    padding-left: 176px;
+  }
+
+  .app-shell:not(.is-android-app) .workspace-track.is-ideas-left {
+    padding-right: 268px;
+  }
+}
+
+@media (min-width: 1180px) and (max-width: 1380px) {
+  .app-shell:not(.is-android-app) .workspace-track.is-ideas-left .ideas-panel:not(.is-collapsed) {
+    flex: 0 0 330px;
+    width: 330px;
+  }
+}
+
+.workspace-track.is-ideas-left {
+  flex-direction: row-reverse;
 }
 
 .workspace-track .feed-container {
-  flex: 1 1 680px;
+  flex: 1 1 640px;
   min-width: 0;
-  max-width: 780px;
+  max-width: 760px;
   margin: 0;
-  padding: 12px 0 120px;
+  padding: 12px 0 420px;
   position: relative;
   z-index: 2;
 }
@@ -3018,7 +3120,85 @@ button, input, textarea {
   flex-direction: column;
   gap: 10px;
   z-index: 1;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  transition: width 0.18s ease, flex-basis 0.18s ease, padding 0.18s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.ideas-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ideas-panel.is-collapsed {
+  flex: 0 0 46px;
+  width: 46px;
+  padding: 10px 6px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ideas-panel.is-collapsed:hover {
+  border-color: #c4b5fd;
+  background: var(--bg-page);
+}
+
+.ideas-collapsed-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.ideas-rail-sparkle {
+  display: inline-flex;
+  color: #6d28d9;
+}
+
+.ideas-rail-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  padding: 4px 0;
+}
+
+.ideas-panel.is-pos-left .ideas-rail-label {
+  transform: rotate(180deg);
+}
+
+.ideas-panel-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ideas-panel-desktop-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  padding-left: 4px;
+  border-left: 1px solid var(--border-light);
+}
+
+.ideas-pos-btn,
+.ideas-collapse-btn,
+.ideas-expand-btn,
+.ideas-rail-pos-btn {
+  width: 28px;
+  height: 28px;
+  color: var(--text-secondary);
+}
+
+.ideas-pos-btn:hover,
+.ideas-collapse-btn:hover,
+.ideas-expand-btn:hover,
+.ideas-rail-pos-btn:hover {
+  color: #6d28d9;
+  background: rgba(124, 58, 237, 0.08);
 }
 
 .ideas-panel.is-receiving-stream-drag {
@@ -3443,15 +3623,22 @@ button, input, textarea {
     width: 100%;
   }
 
-  .workspace-track {
+  .workspace-track,
+  .workspace-track.is-ideas-left {
     width: 200%;
     max-width: none;
     padding: 0;
     gap: 0;
     display: flex;
+    flex-direction: row;
     align-items: flex-start;
+    justify-content: flex-start;
     transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
+  }
+
+  .ideas-panel-desktop-controls {
+    display: none;
   }
 
   .workspace-viewport.is-pane-stream .workspace-track {
@@ -3519,14 +3706,21 @@ button, input, textarea {
   width: 100%;
 }
 
-.is-android-app .workspace-track {
+.is-android-app .workspace-track,
+.is-android-app .workspace-track.is-ideas-left {
   width: 200%;
   max-width: none;
   padding: 0;
   gap: 0;
   display: flex;
+  flex-direction: row;
   align-items: flex-start;
+  justify-content: flex-start;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-android-app .ideas-panel-desktop-controls {
+  display: none;
 }
 
 .is-android-app .workspace-viewport.is-pane-stream .workspace-track {
@@ -3555,8 +3749,21 @@ button, input, textarea {
 }
 
 @media (prefers-color-scheme: dark) {
-  .ideas-panel-title-group {
+  .ideas-panel-title-group,
+  .ideas-rail-sparkle {
     color: #c4b5fd;
+  }
+
+  .ideas-panel.is-collapsed:hover {
+    border-color: #6d28d9;
+  }
+
+  .ideas-pos-btn:hover,
+  .ideas-collapse-btn:hover,
+  .ideas-expand-btn:hover,
+  .ideas-rail-pos-btn:hover {
+    color: #c4b5fd;
+    background: rgba(167, 139, 250, 0.14);
   }
 
   .ideas-count-pill {
