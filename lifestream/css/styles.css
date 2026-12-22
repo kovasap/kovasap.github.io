@@ -3905,6 +3905,123 @@ button, input, textarea {
 }
 
 /* ==========================================================================
+   Aspirational Done Button & Collapsible "Done ideas" List
+   ========================================================================== */
+
+.btn-idea-done {
+  gap: 5px;
+  color: #047857;
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
+
+.btn-idea-done:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+.done-ideas-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-light);
+}
+
+.done-ideas-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.done-ideas-toggle:hover {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.done-ideas-label {
+  flex: 1;
+}
+
+.done-ideas-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.done-ideas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.done-idea-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-page);
+  opacity: 0.82;
+}
+
+.done-idea-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.done-idea-text {
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  word-break: break-word;
+}
+
+.done-idea-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.done-idea-restore-btn {
+  font-size: 0.74rem;
+  padding: 2px 6px;
+  color: var(--text-secondary);
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-idea-done {
+    color: #6ee7b7;
+    border-color: #065f46;
+    background: #0d261f;
+  }
+
+  .btn-idea-done:hover {
+    background: #13382e;
+    border-color: #059669;
+  }
+}
+
+/* ==========================================================================
    Read-Only Disconnected Banner & Complete-and-Stop-Future Button
    ========================================================================== */
 
